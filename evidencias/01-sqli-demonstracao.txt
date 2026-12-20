@@ -1,0 +1,36 @@
+================================================================
+DEMONSTRACAO: SQL INJECTION NO LOGIN (laboratorio local)
+================================================================
+
+1) LOGIN LEGITIMO na versao vulneravel (exemplos/app.py)
+----------------------------------------------------------------
+$ python3 app.py maria minha_senha_123
+[debug] SQL executado: SELECT nome FROM usuarios WHERE nome = 'maria' AND senha = 'minha_senha_123'
+[+] Login realizado. Bem-vindo(a), maria!
+
+2) ATAQUE na versao vulneravel: entrar sem saber a senha
+----------------------------------------------------------------
+$ python3 app.py "' OR '1'='1' --" qualquer
+[debug] SQL executado: SELECT nome FROM usuarios WHERE nome = '' OR '1'='1' --' AND senha = 'qualquer'
+[+] Login realizado. Bem-vindo(a), admin!
+
+O trecho ' OR '1'='1' -- fecha o texto do usuario, adiciona uma
+condicao sempre verdadeira e comenta o resto da consulta (a senha).
+Resultado: login como admin sem conhecer senha nenhuma.
+
+3) MESMO ATAQUE na versao corrigida (exemplos/app_corrigido.py)
+----------------------------------------------------------------
+$ python3 app_corrigido.py "' OR '1'='1' --" qualquer
+[-] Usuario ou senha invalidos.
+
+Com a consulta parametrizada, a entrada e tratada como dado, nunca
+como comando. O ataque vira apenas um nome de usuario que nao existe.
+
+4) LOGIN LEGITIMO na versao corrigida (nada quebrou)
+----------------------------------------------------------------
+$ python3 app_corrigido.py maria minha_senha_123
+[+] Login realizado. Bem-vindo(a), maria!
+
+================================================================
+Conclusao: a falha foi mitigada e o uso legitimo continua funcionando.
+================================================================
